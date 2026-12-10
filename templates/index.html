@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="30">
+<title>{{.Title}}</title>
+<style>
+  :root { --bg:#f7f7f8; --card:#fff; --text:#18181b; --muted:#71717a; --line:#e4e4e7;
+          --up:#16a34a; --down:#dc2626; --gap:#d4d4d8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b0b0d; --card:#17171a; --text:#f4f4f5; --muted:#a1a1aa; --line:#27272a;
+            --up:#22c55e; --down:#ef4444; --gap:#3f3f46; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .url { font-weight:600; word-break:break-all; }
+  .pill { font-size:13px; font-weight:600; padding:2px 10px; border-radius:999px; white-space:nowrap; }
+  .pill.up { background:color-mix(in srgb, var(--up) 15%, transparent); color:var(--up); }
+  .pill.down { background:color-mix(in srgb, var(--down) 15%, transparent); color:var(--down); }
+  .pill.none { background:var(--line); color:var(--muted); }
+  .meta { color:var(--muted); font-size:13px; margin-top:4px; }
+  .bars { display:flex; gap:2px; margin-top:12px; height:28px; }
+  .bars i { flex:1; border-radius:2px; background:var(--gap); }
+  .bars i.up { background:var(--up); }
+  .bars i.down { background:var(--down); }
+  .bars i.none { background:transparent; box-shadow:inset 0 0 0 1px var(--line); }
+  .scale { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:4px; }
+  .proc { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
+  .proc b { display:block; font-size:18px; }
+  .proc span { color:var(--muted); font-size:13px; }
+  .note { font-size:13px; color:var(--muted); }
+  .note.warn { color:var(--down); }
+  .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:8px; flex-wrap:wrap; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  footer { color:var(--muted); font-size:13px; margin-top:24px; }
+  a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{.Title}}</h1>
+  <p class="sub">Проверка каждые {{.Process.IntervalS}} с · страница обновляется сама</p>
+
+  <section class="card">
+    <div class="proc">
+      <div><b>{{uptime .Process.UptimeSec}}</b><span>процесс работает без перезапуска</span></div>
+      <div><b>{{ago .Process.LastRound}}</b><span>последняя проверка</span></div>
+      <div><b>{{.Gaps60}}</b><span>пропусков за последний час</span></div>
+    </div>
+    {{if gt .Gaps60 0}}
+      <p class="note warn">Пропуск — минута без проверки: приложение спало. Включите режим «Всегда включено», и проверки пойдут без перерывов.</p>
+    {{else}}
+      <p class="note">Ни одного пропуска за час: приложение не засыпает, проверки идут без посетителей.</p>
+    {{end}}
+  </section>
+
+  {{range .Targets}}
+  <section class="card">
+    <div class="row">
+      <span class="url">{{.URL}}</span>
+      {{if .LastAt.IsZero}}<span class="pill none">ждём первой проверки</span>
+      {{else if .Up}}<span class="pill up">работает</span>
+      {{else}}<span class="pill down">не отвечает</span>{{end}}
+    </div>
+    <div class="meta">
+      {{if not .LastAt.IsZero}}проверен {{ago .LastAt}}{{if .LastMs}} · ответ за {{.LastMs}} мс{{end}} · за сутки {{pct .Uptime24h}} % ({{.Checks24h}} проверок){{end}}
+      {{if .LastError}}<br>{{.LastError}}{{end}}
+    </div>
+    <div class="bars" aria-label="последний час">
+      {{range .Timeline}}<i class="{{.State}}" title="{{hhmm .At}} · {{.State}}"></i>{{end}}
+    </div>
+    <div class="scale"><span>час назад</span><span>сейчас</span></div>
+  </section>
+  {{else}}
+  <section class="card"><p class="note">Адресов нет. Задайте их переменной <code>TARGETS</code> через запятую.</p></section>
+  {{end}}
+
+  <div class="legend">
+    <span><i style="background:var(--up)"></i>работает</span>
+    <span><i style="background:var(--down)"></i>не отвечает</span>
+    <span><i style="background:var(--gap)"></i>пропуск: проверки не было</span>
+  </div>
+
+  <footer>
+    Layero Uptime — пример приложения на <a href="https://layero.ru">Layero</a>: свой Dockerfile, база Postgres и режим «Всегда включено».
+    Код — <a href="https://github.com/LayeroInfra/layero-uptime">github.com/LayeroInfra/layero-uptime</a> · <a href="/api/status">JSON</a>
+  </footer>
+</main>
+</body>
+</html>
