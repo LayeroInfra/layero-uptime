@@ -21,7 +21,7 @@
 
 | | |
 |---|---|
-| `main.go` | HTTP-сервер: страница статуса `/`, JSON `/api/status`, проверка запуска `/health` |
+| `main.go` | HTTP-сервер: страница статуса `/` (по ней платформа проверяет запуск), JSON `/api/status`, `/health` для внешних мониторов |
 | `monitor.go` | Цикл проверок раз в `CHECK_INTERVAL`, уведомления в Telegram при смене состояния |
 | `store.go` | Таблицы `uptime_targets` и `uptime_checks`, шкала за последний час |
 | `Dockerfile` | Сборка в `golang:1.25-alpine`, запуск в `distroless`: в образе только бинарник |

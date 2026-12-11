@@ -131,8 +131,8 @@ func main() {
 	}).ParseFS(templatesFS, "templates/*.html"))
 
 	mux := http.NewServeMux()
-	// Проверка запуска платформы и любые внешние мониторы: процесс жив и
-	// база отвечает.
+	// Для внешних мониторов: процесс жив и база отвечает. Проверка запуска
+	// платформы идёт в `GET /` — его отдаёт страница статуса.
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		c, cancel := context.WithTimeout(r.Context(), 3*time.Second)
 		defer cancel()

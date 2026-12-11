@@ -21,7 +21,7 @@ crash or a new deploy the platform starts it again by itself.
 
 | | |
 |---|---|
-| `main.go` | HTTP server: status page `/`, JSON `/api/status`, start check `/health` |
+| `main.go` | HTTP server: status page `/` (the platform's start check hits it), JSON `/api/status`, `/health` for external monitors |
 | `monitor.go` | The check loop every `CHECK_INTERVAL`, Telegram notifications on state changes |
 | `store.go` | Tables `uptime_targets` and `uptime_checks`, the last-hour timeline |
 | `Dockerfile` | Built in `golang:1.25-alpine`, run in `distroless`: the image holds only the binary |
